@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hasar Spektrumu - Maliyet Analizi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #000000;
+            --card-bg: #080808;
+            --border-color: #1f1f1f;
+            --border-highlight: #333333;
+
+            --text-primary: #ffffff;
+            --text-secondary: #a3a3a3;
+            --text-muted: #525252;
+
+            /* Monochrome Palette for Data - Refined Gradients */
+            --color-base: #ffffff;
+            --color-interest: #e0e0e0;
+            --color-attorney: #c2c2c2;
+            --color-court: #a3a3a3;
+            --color-enf-attorney: #858585;
+            --color-collection: #666666;
+            --color-enf-exp: #474747;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 60px 40px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 60px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            background: linear-gradient(to bottom, #ffffff, #a3a3a3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p {
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.4em;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+        }
+
+        /* Parameters Button */
+        .params-btn {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 10px 24px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .params-btn:hover {
+            border-color: var(--text-primary);
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        /* Slider Section */
+        .control-panel {
+            margin-bottom: 100px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .slider-container {
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 30px;
+        }
+
+        .slider-header label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 600;
+        }
+
+        .current-value-display {
+            font-size: 4rem;
+            font-weight: 700;
+            letter-spacing: -0.04em;
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .current-value-display span {
+            color: var(--text-primary);
+        }
+
+        .currency-symbol {
+            font-size: 2rem;
+            color: var(--text-muted);
+            font-weight: 400;
+            margin-left: 5px;
+        }
+
+        .slider-wrapper {
+            position: relative;
+            height: 2px;
+            background: var(--border-color);
+            margin: 40px 0;
+        }
+
+        input[type=range] {
+            position: absolute;
+            top: -14px;
+            left: 0;
+            width: 100%;
+            height: 30px;
+            background: transparent;
+            outline: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            background: var(--bg-color);
+            border: 2px solid var(--text-primary);
+            border-radius: 50%;
+            transition: all 0.2s ease;
+            box-shadow: 0 0 0 4px var(--bg-color);
+        }
+
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            background: var(--text-primary);
+        }
+
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+        }
+
+        /* Visualization Grid */
+        .visualization-panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: stretch;
+        }
+
+        @media (max-width: 900px) {
+            .visualization-panel {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .scenario-card {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .scenario-card h2 {
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            font-weight: 600;
+            margin-bottom: 24px;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            display: flex;
+            align-items: center;
+        }
+
+        .scenario-card h2::before {
+            content: '';
+            display: block;
+            width: 8px;
+            height: 8px;
+            background-color: var(--text-primary);
+            margin-right: 12px;
+        }
+
+        .content-wrapper {
+            flex-grow: 1;
+            display: flex;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 50px;
+            transition: border-color 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            gap: 50px;
+        }
+
+        .content-wrapper:hover {
+            border-color: var(--border-highlight);
+        }
+
+        /* Visual Bar Container - Unified */
+        .visual-bar-container {
+            width: 80px;
+            height: 450px;
+            display: flex;
+            flex-direction: column-reverse;
+            flex-shrink: 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .visual-bar {
+            width: 100%;
+            transition: height 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .visual-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        /* Hover Effects */
+        .content-wrapper:hover .visual-bar,
+        .content-wrapper:hover .cost-item {
+            opacity: 0.2;
+            filter: blur(0.5px);
+        }
+
+        .content-wrapper:hover .visual-bar:hover,
+        .content-wrapper:hover .visual-bar.active,
+        .content-wrapper:hover .cost-item:hover,
+        .content-wrapper:hover .cost-item.active {
+            opacity: 1;
+            filter: none;
+        }
+
+        .cost-breakdown {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 16px;
+        }
+
+        .cost-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .cost-item:hover {
+            border-bottom-color: var(--text-muted);
+            transform: translateX(5px);
+        }
+
+        .cost-item .dot {
+            width: 8px;
+            height: 8px;
+            margin-right: 16px;
+            background-color: currentColor;
+            flex-shrink: 0;
+            border-radius: 50%;
+        }
+
+        .cost-item .label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            flex-grow: 1;
+            letter-spacing: 0.02em;
+        }
+
+        .cost-item .value {
+            font-size: 0.95rem;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            color: var(--text-primary);
+            text-align: right;
+        }
+
+        /* Colors */
+        .visual-bar.base,
+        .cost-item[data-type="base"] .dot {
+            background-color: var(--color-base);
+        }
+
+        .visual-bar.interest,
+        .cost-item[data-type="interest"] .dot {
+            background-color: var(--color-interest);
+        }
+
+        .visual-bar.attorney,
+        .cost-item[data-type="attorney"] .dot {
+            background-color: var(--color-attorney);
+        }
+
+        .visual-bar.court,
+        .cost-item[data-type="court"] .dot {
+            background-color: var(--color-court);
+        }
+
+        .visual-bar.enf-attorney,
+        .cost-item[data-type="enf-attorney"] .dot {
+            background-color: var(--color-enf-attorney);
+        }
+
+        .visual-bar.collection,
+        .cost-item[data-type="collection"] .dot {
+            background-color: var(--color-collection);
+        }
+
+        .visual-bar.enf-exp,
+        .cost-item[data-type="enf-exp"] .dot {
+            background-color: var(--color-enf-exp);
+        }
+
+        /* Totals */
+        .total-cost {
+            margin-top: auto;
+            padding-top: 24px;
+            border-top: 2px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+
+        .total-cost .label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .total-cost .value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Footer */
+        .summary-footer {
+            margin-top: 100px;
+            text-align: center;
+            border-top: 1px solid var(--border-color);
+            padding-top: 60px;
+        }
+
+        .difference-card h3 {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .diff-value {
+            font-size: 7rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 0.9;
+            letter-spacing: -0.05em;
+            font-variant-numeric: tabular-nums;
+            background: linear-gradient(to bottom, #ffffff, #888888);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .diff-percentage {
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            margin-top: 15px;
+            font-weight: 500;
+        }
+
+        .diff-percentage span {
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            z-index: 1000;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 40px;
+            width: 90%;
+            max-width: 600px;
+            border-radius: 8px;
+            position: relative;
+            transform: translateY(20px);
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-primary);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .close-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .param-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .param-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 10px;
+        }
+
+        .param-item:last-child {
+            border-bottom: none;
+        }
+
+        .param-name {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .param-desc {
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            text-align: right;
+            max-width: 60%;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <header>
+            <h1>Hasar Spektrumu</h1>
+            <p>Maliyet Analizi</p>
+            <button class="params-btn" id="openModalBtn">Parametreler</button>
+        </header>
+
+        <main>
+            <div class="control-panel">
+                <div class="slider-container">
+                    <div class="slider-header">
+                        <label for="claimSlider">Asıl Alacak</label>
+                        <div class="current-value-display">
+                            <span id="sliderValue">100.000</span><span class="currency-symbol">₺</span>
+                        </div>
+                    </div>
+                    <div class="slider-wrapper">
+                        <input type="range" id="claimSlider" min="10000" max="300000" step="1000" value="100000">
+                    </div>
+                    <div class="slider-labels">
+                        <span>10.000 ₺</span>
+                        <span>300.000 ₺</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="visualization-panel">
+                <!-- Scenario 1: Early Payment -->
+                <div class="scenario-card early-payment">
+                    <h2>Hasar Aşamasında Ödeme</h2>
+                    <div class="content-wrapper">
+                        <div class="visual-bar-container">
+                            <div class="visual-bar base" id="earlyBar" style="height: 100px;" data-type="base"></div>
+                        </div>
+
+                        <div class="cost-breakdown">
+                            <div class="cost-item" data-type="base">
+                                <span class="dot base"></span>
+                                <span class="label">Asıl Alacak</span>
+                                <span class="value" id="earlyPrincipal">100.000 ₺</span>
+                            </div>
+
+                            <div class="total-cost">
+                                <span class="label">Toplam</span>
+                                <span class="value" id="earlyTotal">100.000 ₺</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Scenario 2: Litigation -->
+                <div class="scenario-card litigation">
+                    <h2>Yargılama Sonucu Ödeme</h2>
+                    <div class="content-wrapper">
+                        <div class="visual-bar-container">
+                            <div class="visual-bar base" id="barBase" data-type="base"></div>
+                            <div class="visual-bar interest" id="barInterest" data-type="interest"></div>
+                            <div class="visual-bar attorney" id="barAttorney" data-type="attorney"></div>
+                            <div class="visual-bar court" id="barCourt" data-type="court"></div>
+                            <div class="visual-bar enf-attorney" id="barEnfAttorney" data-type="enf-attorney"></div>
+                            <div class="visual-bar collection" id="barCollection" data-type="collection"></div>
+                            <div class="visual-bar enf-exp" id="barEnfExp" data-type="enf-exp"></div>
+                        </div>
+
+                        <div class="cost-breakdown" id="litigationBreakdown">
+                            <div class="cost-item" data-type="base">
+                                <span class="dot base"></span>
+                                <span class="label">Asıl Alacak</span>
+                                <span class="value" id="litPrincipal">100.000 ₺</span>
+                            </div>
+                            <div class="cost-item" data-type="interest">
+                                <span class="dot interest"></span>
+                                <span class="label">Faiz (90 Gün)</span>
+                                <span class="value" id="litInterest">0 ₺</span>
+                            </div>
+                            <div class="cost-item" data-type="attorney">
+                                <span class="dot attorney"></span>
+                                <span class="label">İlam Vekalet</span>
+                                <span class="value" id="litAttorney">0 ₺</span>
+                            </div>
+                            <div class="cost-item" data-type="court">
+                                <span class="dot court"></span>
+                                <span class="label">Yargılama (Sabit)</span>
+                                <span class="value" id="litCourt">0 ₺</span>
+                            </div>
+                            <div class="cost-item" data-type="enf-attorney">
+                                <span class="dot enf-attorney"></span>
+                                <span class="label">İcra Vekalet</span>
+                                <span class="value" id="litEnforcementAttorney">0 ₺</span>
+                            </div>
+                            <div class="cost-item" data-type="collection">
+                                <span class="dot collection"></span>
+                                <span class="label">Tahsil Harcı (%4.55)</span>
+                                <span class="value" id="litCollectionFee">0 ₺</span>
+                            </div>
+                            <div class="cost-item" data-type="enf-exp">
+                                <span class="dot enf-exp"></span>
+                                <span class="label">İcra Masrafı (Sabit)</span>
+                                <span class="value" id="litEnforcementExp">0 ₺</span>
+                            </div>
+
+                            <div class="total-cost">
+                                <span class="label">Toplam</span>
+                                <span class="value" id="litTotal">0 ₺</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="summary-footer">
+                <div class="difference-card">
+                    <h3>Fark</h3>
+                    <p class="diff-value" id="costDiff">0 ₺</p>
+                    <p class="diff-percentage" id="diffPercentage">Maliyet Artışı: <span>%0</span></p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Parametreler</h2>
+                <button class="close-btn" id="closeModalBtn">&times;</button>
+            </div>
+            <div class="param-list">
+                <div class="param-item">
+                    <span class="param-name">Faiz</span>
+                    <span class="param-desc">Yıllık %24 (90 Günlük Hesaplama)</span>
+                </div>
+                <div class="param-item">
+                    <span class="param-name">İlam Vekalet Ücreti</span>
+                    <span class="param-desc">Asıl Alacak < 45.000 TL ise Asıl Alacak, değilse 45.000 TL (Maktu)</span>
+                </div>
+                <div class="param-item">
+                    <span class="param-name">Yargılama Gideri</span>
+                    <span class="param-desc">3.155 TL (Sabit)</span>
+                </div>
+                <div class="param-item">
+                    <span class="param-name">İcra Vekalet Ücreti</span>
+                    <span class="param-desc">Takip Çıkışı <= 56.250 TL ise 9.000 TL, değilse %16</span>
+                </div>
+                <div class="param-item">
+                    <span class="param-name">Tahsil Harcı</span>
+                    <span class="param-desc">Takip Çıkışı üzerinden %4.55</span>
+                </div>
+                <div class="param-item">
+                    <span class="param-name">İcra Masrafı</span>
+                    <span class="param-desc">850 TL (Sabit)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const slider = document.getElementById('claimSlider');
+            const sliderValueDisplay = document.getElementById('sliderValue');
+
+            // Modal Elements
+            const modalOverlay = document.getElementById('modalOverlay');
+            const openModalBtn = document.getElementById('openModalBtn');
+            const closeModalBtn = document.getElementById('closeModalBtn');
+
+            // Modal Logic
+            if (openModalBtn && modalOverlay && closeModalBtn) {
+                openModalBtn.addEventListener('click', () => {
+                    modalOverlay.classList.add('active');
+                });
+
+                closeModalBtn.addEventListener('click', () => {
+                    modalOverlay.classList.remove('active');
+                });
+
+                modalOverlay.addEventListener('click', (e) => {
+                    if (e.target === modalOverlay) {
+                        modalOverlay.classList.remove('active');
+                    }
+                });
+            }
+
+            // Elements
+            const earlyPrincipal = document.getElementById('earlyPrincipal');
+            const earlyTotal = document.getElementById('earlyTotal');
+            const earlyBar = document.getElementById('earlyBar');
+
+            const litPrincipal = document.getElementById('litPrincipal');
+            const litInterest = document.getElementById('litInterest');
+            const litAttorney = document.getElementById('litAttorney');
+            const litCourt = document.getElementById('litCourt');
+            const litEnforcementAttorney = document.getElementById('litEnforcementAttorney');
+            const litCollectionFee = document.getElementById('litCollectionFee');
+            const litEnforcementExp = document.getElementById('litEnforcementExp');
+            const litTotal = document.getElementById('litTotal');
+
+            const barBase = document.getElementById('barBase');
+            const barInterest = document.getElementById('barInterest');
+            const barAttorney = document.getElementById('barAttorney');
+            const barCourt = document.getElementById('barCourt');
+            const barEnfAttorney = document.getElementById('barEnfAttorney');
+            const barCollection = document.getElementById('barCollection');
+            const barEnfExp = document.getElementById('barEnfExp');
+
+            const costDiff = document.getElementById('costDiff');
+            const diffPercentage = document.getElementById('diffPercentage');
+
+            // Interactive Elements for Hover
+            const costItems = document.querySelectorAll('.cost-item');
+            const visualBars = document.querySelectorAll('.visual-bar');
+
+            const formatCurrency = (amount) => {
+                return new Intl.NumberFormat('tr-TR', {
+                    style: 'decimal',
+                    minimumFractionDigits: 0,
+                    maximumFractionDigits: 0
+                }).format(amount) + ' ₺';
+            };
+
+            const updateCalculations = () => {
+                if (!slider) return;
+
+                const principal = parseInt(slider.value);
+
+                if (sliderValueDisplay) sliderValueDisplay.textContent = new Intl.NumberFormat('tr-TR').format(principal);
+
+                // --- Scenario 1: Early Payment ---
+                if (earlyPrincipal) earlyPrincipal.textContent = formatCurrency(principal);
+                if (earlyTotal) earlyTotal.textContent = formatCurrency(principal);
+
+                // --- Scenario 2: Litigation Costs (User Formulas) ---
+
+                // 1. Interest: 24% annual, 90 days
+                const interest = principal * 0.24 * (90 / 365);
+
+                // 2. Attorney Fee (İlam Vekalet)
+                // Rule: < 45,000 -> Fee = Principal
+                // Rule: >= 45,000 -> Fee = 45,000
+                let attorneyFee;
+                if (principal < 45000) {
+                    attorneyFee = principal;
+                } else {
+                    attorneyFee = 45000;
+                }
+
+                // 3. Court Expenses (Yargılama Gideri): Fixed 3,155 TL
+                const courtExp = 3155;
+
+                // 4. Takip Çıkışı (Enforcement Base)
+                const takipCikisi = principal + interest + attorneyFee + courtExp;
+
+                // 5. Collection Fee (Tahsil Harcı): 4.55% of Takip Çıkışı
+                const collectionFee = takipCikisi * 0.0455;
+
+                // 6. Enforcement Expenses (İcra Masrafı): Fixed 850 TL
+                const enforcementExp = 850;
+
+                // 7. Enforcement Attorney Fee (İcra Vekalet)
+                // Rule: Takip Çıkışı <= 56,250 -> 9,000 TL
+                // Rule: Takip Çıkışı > 56,250 -> 16%
+                let enforcementAttorney;
+                if (takipCikisi <= 56250) {
+                    enforcementAttorney = 9000;
+                } else {
+                    enforcementAttorney = takipCikisi * 0.16;
+                }
+
+                const totalLitigation = takipCikisi + collectionFee + enforcementExp + enforcementAttorney;
+
+                // Text Updates
+                if (litPrincipal) litPrincipal.textContent = formatCurrency(principal);
+                if (litInterest) litInterest.textContent = formatCurrency(interest);
+                if (litAttorney) litAttorney.textContent = formatCurrency(attorneyFee);
+                if (litCourt) litCourt.textContent = formatCurrency(courtExp);
+                if (litEnforcementAttorney) litEnforcementAttorney.textContent = formatCurrency(enforcementAttorney);
+                if (litCollectionFee) litCollectionFee.textContent = formatCurrency(collectionFee);
+                if (litEnforcementExp) litEnforcementExp.textContent = formatCurrency(enforcementExp);
+                if (litTotal) litTotal.textContent = formatCurrency(totalLitigation);
+
+                if (costDiff) costDiff.textContent = formatCurrency(totalLitigation - principal);
+
+                // Percentage Calculation
+                if (diffPercentage) {
+                    const percentage = ((totalLitigation - principal) / principal) * 100;
+                    diffPercentage.innerHTML = `Maliyet Artışı: <span>%${percentage.toFixed(0)}</span>`;
+                }
+
+                // Visual Bar Updates
+                const getPercent = (val) => (val / totalLitigation) * 100;
+
+                if (earlyBar) earlyBar.style.height = `${getPercent(principal)}%`;
+
+                if (barBase) barBase.style.height = `${getPercent(principal)}%`;
+                if (barInterest) barInterest.style.height = `${getPercent(interest)}%`;
+                if (barAttorney) barAttorney.style.height = `${getPercent(attorneyFee)}%`;
+                if (barCourt) barCourt.style.height = `${getPercent(courtExp)}%`;
+                if (barEnfAttorney) barEnfAttorney.style.height = `${getPercent(enforcementAttorney)}%`;
+                if (barCollection) barCollection.style.height = `${getPercent(collectionFee)}%`;
+                if (barEnfExp) barEnfExp.style.height = `${getPercent(enforcementExp)}%`;
+            };
+
+            // Interaction: Synchronized Hover
+            const handleHover = (e) => {
+                const type = e.currentTarget.dataset.type;
+                if (!type) return;
+
+                document.querySelectorAll(`[data-type="${type}"]`).forEach(el => {
+                    el.classList.add('active');
+                });
+            };
+
+            const handleHoverOut = () => {
+                document.querySelectorAll('.active').forEach(el => {
+                    el.classList.remove('active');
+                });
+            };
+
+            // Attach listeners
+            costItems.forEach(item => {
+                item.addEventListener('mouseenter', handleHover);
+                item.addEventListener('mouseleave', handleHoverOut);
+            });
+
+            visualBars.forEach(bar => {
+                bar.addEventListener('mouseenter', handleHover);
+                bar.addEventListener('mouseleave', handleHoverOut);
+            });
+
+            if (slider) {
+                slider.addEventListener('input', updateCalculations);
+                updateCalculations();
+            }
+        });
+    </script>
+</body>
+
+</html>
